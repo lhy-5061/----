@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offer 捕手 | 学生求职匹配智能体</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <nav class="topbar">
+        <div class="brand">
+          <span class="brand-mark">OC</span>
+          <div>
+            <p class="eyebrow">AI Job Match Agent</p>
+            <h1>Offer 捕手</h1>
+          </div>
+        </div>
+        <span class="ghost-button">学生求职匹配智能体</span>
+      </nav>
+
+      <div class="hero-grid">
+        <section class="hero-copy">
+          <p class="eyebrow">Interactive Demo</p>
+          <h2>把学生求职流程拆成 3 个可连续操作的页面。</h2>
+          <p class="hero-text">
+            先导入简历并自动回填学生画像，再查看岗位 Top 匹配结果，最后进入目标岗位的简历命中率分析页面，形成连续的交互式求职体验。
+          </p>
+          <div class="hero-actions">
+            <button class="primary-button" id="enterDemoBtn" type="button">进入第 1 页</button>
+            <button class="secondary-button" id="loadSampleBtn" type="button">载入示例学生</button>
+          </div>
+          <ul class="hero-metrics">
+            <li>
+              <strong>3</strong>
+              <span>交互页面</span>
+            </li>
+            <li>
+              <strong>20</strong>
+              <span>真实岗位样本</span>
+            </li>
+            <li>
+              <strong>自动</strong>
+              <span>简历回填</span>
+            </li>
+          </ul>
+        </section>
+
+        <aside class="hero-panel">
+          <div class="signal-card floating-one">
+            <span class="signal-label">智能体能力</span>
+            <strong>画像解析</strong>
+            <p>自动提取简历里的专业、技能、项目和城市信息。</p>
+          </div>
+          <div class="signal-card floating-two">
+            <span class="signal-label">核心输出</span>
+            <strong>岗位排序</strong>
+            <p>按匹配度、兴趣和城市偏好生成可解释推荐。</p>
+          </div>
+          <div class="signal-card spotlight">
+            <span class="signal-label">求职闭环</span>
+            <ol>
+              <li>导入简历</li>
+              <li>查看岗位</li>
+              <li>分析命中率</li>
+              <li>修改表达</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <section class="agent-banner card">
+      <div class="agent-banner-copy">
+        <p class="eyebrow">学生求职匹配智能体</p>
+        <h3>Offer 捕手</h3>
+        <p>先看智能体，再进入 1、2、3 页流程。这里专门承载产品说明和状态展示，和后面的步骤页面分开呈现。</p>
+      </div>
+      <div class="agent-banner-status">
+        <div class="agent-stat">
+          <span>当前步骤</span>
+          <strong id="heroStepValue">第 1 页</strong>
+        </div>
+        <div class="agent-stat">
+          <span>推荐岗位</span>
+          <strong id="heroTopRole">等待输入</strong>
+        </div>
+        <div class="agent-stat">
+          <span>简历风险</span>
+          <strong id="heroRiskValue">待分析</strong>
+        </div>
+      </div>
+    </section>
+
+    <main class="wizard-shell">
+      <section class="wizard-nav card">
+        <button class="wizard-step is-active" data-step-target="1" type="button">
+          <span class="wizard-step-index">01</span>
+          <span class="wizard-step-copy">
+            <strong>学生画像</strong>
+            <small>上传简历并自动回填</small>
+          </span>
+        </button>
+        <button class="wizard-step is-locked" data-step-target="2" type="button">
+          <span class="wizard-step-index">02</span>
+          <span class="wizard-step-copy">
+            <strong>岗位匹配</strong>
+            <small>查看 Top 推荐结果</small>
+          </span>
+        </button>
+        <button class="wizard-step is-locked" data-step-target="3" type="button">
+          <span class="wizard-step-index">03</span>
+          <span class="wizard-step-copy">
+            <strong>简历分析</strong>
+            <small>诊断命中率与差距</small>
+          </span>
+        </button>
+      </section>
+
+      <section class="wizard-page" data-step="1">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">第 1 页</p>
+            <h3>导入或填写学生画像</h3>
+          </div>
+          <p>支持上传简历自动回填，也支持手动补充和修正。</p>
+        </div>
+
+        <div class="input-grid">
+          <form id="profileForm" class="card form-card">
+            <div class="resume-import">
+              <div class="resume-import-copy">
+                <label for="resumeFile">上传简历自动回填</label>
+                <p>支持 `txt / md / docx`，文字型 `pdf` 会尽量提取；扫描版 PDF 可能无法直接识别。</p>
+              </div>
+              <div class="resume-import-actions">
+                <input id="resumeFile" name="resumeFile" type="file" accept=".txt,.md,.docx,.pdf">
+                <button id="parseResumeBtn" class="secondary-button" type="button">解析并回填</button>
+              </div>
+              <p id="resumeImportStatus" class="resume-import-status" data-state="idle">未上传简历</p>
+            </div>
+
+            <div class="form-row">
+              <label for="name">学生姓名</label>
+              <input id="name" name="name" type="text" placeholder="例如：林语晨">
+            </div>
+            <div class="form-row">
+              <label for="major">专业背景</label>
+              <input id="major" name="major" type="text" placeholder="例如：数据科学与大数据技术">
+            </div>
+            <div class="form-row">
+              <label for="education">学历层次</label>
+              <select id="education" name="education">
+                <option value="专科">专科</option>
+                <option value="本科" selected>本科</option>
+                <option value="硕士">硕士</option>
+                <option value="博士">博士</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="city">意向城市</label>
+              <input id="city" name="city" type="text" placeholder="例如：上海">
+            </div>
+            <div class="form-row full">
+              <label for="skills">技能标签</label>
+              <textarea id="skills" name="skills" rows="3" placeholder="例如：Python, SQL, Tableau, 数据分析, 用户研究"></textarea>
+            </div>
+            <div class="form-row full">
+              <label for="interests">岗位兴趣</label>
+              <textarea id="interests" name="interests" rows="2" placeholder="例如：数据分析, 商业分析, 产品经理"></textarea>
+            </div>
+            <div class="form-row full">
+              <label for="projects">项目 / 实习经历</label>
+              <textarea id="projects" name="projects" rows="4" placeholder="例如：电商用户留存分析项目；互联网平台运营实习；用户研究课程项目"></textarea>
+            </div>
+            <div class="form-row full">
+              <label for="resume">简历内容摘要</label>
+              <textarea id="resume" name="resume" rows="8" placeholder="系统会把解析出的简历文本放到这里，你也可以继续手动修改。"></textarea>
+            </div>
+            <div class="form-actions">
+              <button class="primary-button" type="submit">生成智能体输出</button>
+            </div>
+          </form>
+
+          <div class="card insight-card">
+            <p class="eyebrow">智能体输出</p>
+            <h4>学生画像摘要</h4>
+            <div id="profileDigest" class="digest">
+              <p>提交画像后，这里会生成求职定位摘要与投递建议。</p>
+            </div>
+            <div class="mini-stats">
+              <div>
+                <span>Top3 平均分</span>
+                <strong id="coverageValue">0%</strong>
+              </div>
+              <div>
+                <span>城市命中</span>
+                <strong id="cityValue">0/12</strong>
+              </div>
+              <div>
+                <span>优先赛道</span>
+                <strong id="trackValue">待识别</strong>
+              </div>
+            </div>
+            <div id="liveJobPreview" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--color-border, #e8e8e8); display: none;">
+              <h5 style="margin-bottom: 12px; font-size: 14px; color: var(--color-text-secondary, #666);">实时岗位匹配预览</h5>
+              <div id="liveJobsList" style="display: flex; flex-direction: column; gap: 12px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wizard-page" data-step="2">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">第 2 页</p>
+            <h3>查看岗位 Top 匹配结果</h3>
+          </div>
+          <p>按综合匹配度排序，并解释每个岗位为什么值得投。</p>
+        </div>
+
+        <div class="card page-summary-card">
+          <div>
+            <span class="page-summary-label">当前推荐策略</span>
+            <strong id="matchSummaryTitle">等待学生画像</strong>
+          </div>
+          <p id="matchSummaryText">完成第 1 页后，这里会展示岗位推荐摘要与投递建议。</p>
+        </div>
+
+        <div id="jobResults" class="result-grid"></div>
+
+        <div class="page-actions">
+          <button class="secondary-button" data-prev-step="1" type="button">返回第 1 页</button>
+          <button class="primary-button" id="toAnalysisBtn" type="button">生成分析建议</button>
+        </div>
+      </section>
+
+      <section class="wizard-page" data-step="3">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">第 3 页</p>
+            <h3>分析目标岗位的简历命中率</h3>
+          </div>
+          <p>选择一个岗位后，系统会诊断差距并给出可直接修改的建议。</p>
+        </div>
+
+        <div class="analysis-grid">
+          <div class="card selector-card">
+            <label for="jobSelect">选择目标岗位</label>
+            <select id="jobSelect"></select>
+            <button id="analyzeBtn" class="primary-button block-button" type="button">分析简历命中率</button>
+            <div class="score-ring">
+              <div class="score-ring-inner">
+                <span>命中率</span>
+                <strong id="scoreValue">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card analysis-card">
+            <div class="analysis-columns">
+              <div>
+                <h4>差距诊断</h4>
+                <ul id="gapList" class="bullet-list"></ul>
+              </div>
+              <div>
+                <h4>优化动作</h4>
+                <ul id="adviceList" class="bullet-list"></ul>
+              </div>
+            </div>
+            <div class="rewrite-panel">
+              <h4>推荐的简历改写句式</h4>
+              <blockquote id="rewriteSuggestion">请先提交学生画像并选择目标岗位。</blockquote>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-actions">
+          <button class="secondary-button" data-prev-step="2" type="button">返回第 2 页</button>
+          <button class="primary-button" data-prev-step="1" type="button">回到第 1 页继续修改画像</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="result-modal" id="resultModal" hidden>
+    <div class="result-modal-backdrop" data-close-modal="true"></div>
+    <div class="result-modal-panel">
+      <div class="result-modal-head">
+        <div>
+          <p class="eyebrow" id="modalEyebrow">智能体输出</p>
+          <h3 id="modalTitle">结果已生成</h3>
+        </div>
+        <button class="modal-close" id="closeModalBtn" type="button">×</button>
+      </div>
+      <div class="result-modal-body" id="modalBody"></div>
+      <div class="result-modal-actions">
+        <button class="secondary-button" id="modalSecondaryBtn" type="button">留在当前页</button>
+        <button class="primary-button" id="modalPrimaryBtn" type="button">进入下一页</button>
+      </div>
+    </div>
+  </div>
+
+  <template id="jobCardTemplate">
+    <article class="card job-card">
+      <div class="job-card-top">
+        <div>
+          <p class="job-track"></p>
+          <h4 class="job-title"></h4>
+        </div>
+        <div class="job-score"></div>
+      </div>
+      <p class="job-company"></p>
+      <p class="job-summary"></p>
+      <div class="tag-row job-skills"></div>
+      <div class="reason-panel">
+        <strong>推荐理由</strong>
+        <p class="job-reason"></p>
+      </div>
+    </article>
+  </template>
+
+  <script src="./script.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "offer-catcher-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static web demo for the Offer Catcher student job matching agent assignment.",
+  "scripts": {
+    "start": "node server.js",
+    "build:doc": "node tools/build-solution-docx.js"
+  }
+}
